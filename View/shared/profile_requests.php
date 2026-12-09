@@ -1,0 +1,10 @@
+<div class="card">
+    <h3>Yêu cầu chỉnh sửa hồ sơ</h3>
+    <div class="table-responsive"><table class="table"><thead><tr><?php if ($this->folder==='thcs'): ?><th>Thí sinh</th><?php endif; ?><th>Ngày gửi</th><th>Nội dung</th><th>Giá trị cũ</th><th>Giá trị mới</th><th>Lý do</th><th>Trạng thái</th><?php if ($this->folder==='thcs'): ?><th>Thao tác</th><?php endif; ?></tr></thead><tbody>
+    <?php foreach ($profileRequests as $request): $change=json_decode($request['NoiDungYeuCau'],true) ?: []; ?>
+    <tr><?php if ($this->folder==='thcs'): ?><td><?= htmlspecialchars($request['HoTen'].' / '.($request['SoBaoDanh']??'')) ?></td><?php endif; ?><td><?= htmlspecialchars(date('d/m/Y H:i',strtotime($request['NgayTao']))) ?></td><td><?= htmlspecialchars($profileFields[$change['field']??'']??'Yêu cầu khác') ?></td><td><?= htmlspecialchars(($change['field'] ?? '') === 'NgaySinh' && !empty($change['old']) && strtotime($change['old']) !== false ? date('d/m/Y', strtotime($change['old'])) : ($change['old'] ?? '—')) ?></td><td><?= htmlspecialchars(($change['field'] ?? '') === 'NgaySinh' && !empty($change['new']) && strtotime($change['new']) !== false ? date('d/m/Y', strtotime($change['new'])) : ($change['new'] ?? '—')) ?></td><td><?= htmlspecialchars($change['reason']??$request['NoiDungYeuCau']) ?></td><td><?= htmlspecialchars($request['TrangThai']) ?></td>
+    <?php if ($this->folder==='thcs'): ?><td><?php if ($request['TrangThai']==='ChoDuyet'): ?><form method="post" action="index.php?controller=thcs&action=decideProfileRequest"><input type="hidden" name="request_id" value="<?= htmlspecialchars($request['MaYeuCau']) ?>"><button class="btn btn-primary btn-sm" name="decision" value="DaDuyet" type="submit">Duyệt</button><button class="btn btn-outline btn-sm" name="decision" value="TuChoi" type="submit">Từ chối</button></form><?php endif; ?></td><?php endif; ?></tr>
+    <?php endforeach; ?>
+    <?php if (!$profileRequests): ?><tr><td colspan="7">Chưa có yêu cầu.</td></tr><?php endif; ?>
+    </tbody></table></div>
+</div>
